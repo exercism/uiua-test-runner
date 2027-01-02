@@ -29,10 +29,12 @@ mkdir -p "${output_dir}"
 
 echo "${slug}: testing..."
 
+features='{"tests": []}'
+
 test_output=$(uiua test "${solution_dir}/tests.ua" 2>&1)
 
 if [ $? -eq 0 ]; then
-    jq -n '{version: 1, status: "pass"}' > ${results_file}
+    jq -n --argjson features "${features}" '{features: $features, status: "pass"}' > ${results_file}
 else
     if printf '%s\n' "${test_output}" | grep -q -E "tests? (failed|passed)"; then
         status="fail"
@@ -40,7 +42,7 @@ else
         status="error"
     fi
 
-    jq -n --arg output "${test_output}" --arg status "${status}" '{version: 1, status: $status, message: $output}' > "${results_file}"
+    jq -n --argjson features "${features}" --arg output "${test_output}" --arg status "${status}" '{features: $features, status: $status, message: $output}' > "${results_file}"
 fi
 
 echo "${slug}: done"
